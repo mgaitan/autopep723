@@ -3,6 +3,9 @@
 import argparse
 import sys
 from importlib.metadata import version
+from itertools import dropwhile
+
+VERBOSE_FLAGS = ("-v", "--verbose")
 
 
 def create_parser() -> argparse.ArgumentParser:
@@ -82,10 +85,13 @@ def is_default_run_command() -> bool:
     return first_arg not in subcommands and first_arg not in help_flags
 
 
+def _script_argv() -> list[str]:
+    return list(dropwhile(lambda arg: arg in VERBOSE_FLAGS, sys.argv[1:]))
+
+
 def get_script_path_from_args() -> str:
     """Get script path from command line arguments for default run command."""
-    # Filter out verbose flags to get the script path
-    args = [arg for arg in sys.argv[1:] if arg not in ["-v", "--verbose"]]
+    args = _script_argv()
     if not args:
         raise ValueError("No script path provided")
     return args[0]
@@ -93,9 +99,4 @@ def get_script_path_from_args() -> str:
 
 def get_script_args_from_args() -> list[str]:
     """Get additional script arguments from command line arguments for default run command."""
-    # Filter out verbose flags to get all arguments
-    args = [arg for arg in sys.argv[1:] if arg not in ["-v", "--verbose"]]
-    if len(args) <= 1:
-        return []
-    # Return all arguments after the script path
-    return args[1:]
+    return _script_argv()[1:]

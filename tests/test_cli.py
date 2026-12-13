@@ -477,6 +477,7 @@ def test_main_add_with_verbose(tmp_path, mocker):
 
 def test_cli_default_run_with_script_arguments(tmp_path, mocker):
     """Test CLI default run command passes script arguments correctly."""
+    mock_init_logger = mocker.patch("autopep723.logger.init_logger")
     mocker.patch("autopep723.validation.check_uv_available", return_value=True)
     mock_run_with_uv = mocker.patch("autopep723.commands.run_with_uv")
 
@@ -484,7 +485,7 @@ def test_cli_default_run_with_script_arguments(tmp_path, mocker):
     script.write_text("import requests")
 
     with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(sys, "argv", ["autopep723", str(script), "arg1", "arg2", "--flag"])
+        mp.setattr(sys, "argv", ["autopep723", str(script), "-v", "arg1", "--verbose", "--flag"])
         main()
 
     # Verify run_with_uv was called with correct arguments
@@ -494,7 +495,8 @@ def test_cli_default_run_with_script_arguments(tmp_path, mocker):
 
     assert str(script_path) == str(script)
     assert "requests" in dependencies
-    assert script_args == ["arg1", "arg2", "--flag"]
+    assert script_args == ["-v", "arg1", "--verbose", "--flag"]
+    mock_init_logger.assert_called_once_with(verbose=False)
 
 
 def test_cli_default_run_with_verbose_and_script_arguments(tmp_path, mocker):
