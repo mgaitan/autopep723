@@ -301,6 +301,7 @@ def resolve_script_path(script_input: str) -> Path:
 def main() -> None:
     """Main entry point for autopep723."""
     from .cli import (
+        VERBOSE_FLAGS,
         create_parser,
         get_script_args_from_args,
         get_script_path_from_args,
@@ -321,11 +322,7 @@ def main() -> None:
 
     # Handle default run command (script execution)
     if is_default_run_command():
-        # Check if verbose flag is present in args
-        verbose = "-v" in sys.argv or "--verbose" in sys.argv
-
-        # Re-initialize logger with verbose setting if needed
-        if verbose:
+        if sys.argv[1] in VERBOSE_FLAGS:
             init_logger(verbose=True)
 
         script_path = get_script_path_from_args()
