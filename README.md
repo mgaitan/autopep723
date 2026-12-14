@@ -49,6 +49,7 @@ import numpy as np
 - 🔍 **Automatic dependency detection** via AST analysis
 - ✅ **PEP 723 compliant** metadata generation
 - 🌐 **Remote script support** - run scripts directly from URLs
+- Preserves a UTF-8 byte order mark when updating script metadata.
 
 For detailed usage see the [documentation](https://autopep723.readthedocs.io/).
 
