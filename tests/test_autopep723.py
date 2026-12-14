@@ -704,3 +704,25 @@ def test_get_third_party_imports_file_read_error(mocker, tmp_path):
 
     imports = get_third_party_imports(script)
     assert imports == []
+
+
+def test_detect_imports_in_utf8_bom_script(tmp_path):
+    script = tmp_path / "script.py"
+    script.write_text("import bom_probe_dependency\n", encoding="utf-8-sig")
+
+    assert get_third_party_imports(script) == ["bom_probe_dependency"]
+
+
+@pytest.mark.parametrize("existing_metadata", [False, True])
+def test_update_metadata_preserves_utf8_bom(tmp_path, existing_metadata):
+    script = tmp_path / "script.py"
+    source = 'print("café")\n'
+    original = generate_pep723_metadata([]) + "\n" + source if existing_metadata else source
+    script.write_text(original, encoding="utf-8-sig")
+    metadata = generate_pep723_metadata(["requests"])
+
+    update_file_with_metadata(script, metadata)
+
+    expected = (metadata + "\n" + source).encode("utf-8-sig")
+    assert script.read_bytes() == expected
+    compile(expected, str(script), "exec")

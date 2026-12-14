@@ -78,7 +78,7 @@ def get_third_party_imports(file_path: Path) -> list[str]:
         List of third-party package names
     """
     try:
-        content = file_path.read_text(encoding="utf-8")
+        content = file_path.read_text(encoding="utf-8-sig")
         tree = ast.parse(content)
     except SyntaxError as e:
         error(f"Error parsing {file_path}: {e}")
@@ -165,6 +165,8 @@ def extract_existing_metadata(content: str) -> tuple[str, str, str]:
 def update_file_with_metadata(file_path: Path, metadata: str) -> None:
     """Update the file with new PEP 723 metadata."""
     content = file_path.read_text(encoding="utf-8")
+    bom = "\ufeff" if content.startswith("\ufeff") else ""
+    content = content.removeprefix(bom)
 
     if has_existing_metadata(content):
         before, _, after = extract_existing_metadata(content)
@@ -177,7 +179,7 @@ def update_file_with_metadata(file_path: Path, metadata: str) -> None:
         else:
             new_content = metadata + "\n" + content
 
-    file_path.write_text(new_content, encoding="utf-8")
+    file_path.write_text(bom + new_content, encoding="utf-8")
 
 
 def run_with_uv(script_path: Path, dependencies: list[str], script_args: Optional[list[str]] = None) -> None:
