@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,21 @@ def test_get_builtin_modules_includes_common_modules():
     modules = get_builtin_modules()
     assert "sys" in modules
     assert "os" in modules
+
+
+@pytest.mark.parametrize("use_legacy_lookup", [False, True])
+def test_visible_third_party_import_stays_a_dependency(tmp_path, monkeypatch, use_legacy_lookup):
+    if use_legacy_lookup:
+        monkeypatch.delattr(sys, "stdlib_module_names", raising=False)
+    site = tmp_path / "site-packages"
+    site.mkdir()
+    (site / "sample_dependency.py").write_text("raise AssertionError('must not import')\n")
+    script = tmp_path / "example.py"
+    script.write_text("import json, math, sys, sample_dependency\n")
+
+    assert get_third_party_imports(script) == ["sample_dependency"]
+    monkeypatch.syspath_prepend(str(site))
+    assert get_third_party_imports(script) == ["sample_dependency"]
 
 
 def test_simple_import(tmp_path):
