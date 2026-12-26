@@ -2,6 +2,7 @@ import ast
 import pkgutil
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import urllib.parse
 import urllib.request
@@ -58,14 +59,14 @@ IMPORT_TO_PACKAGE_MAP = {
 
 
 def get_builtin_modules() -> set[str]:
-    """Get a set of all built-in modules in Python."""
-    builtin_modules = set(sys.builtin_module_names)
+    """Return standard-library module names without scanning third-party paths."""
+    if hasattr(sys, "stdlib_module_names"):
+        return set(sys.stdlib_module_names)
 
-    # Add standard library modules
-    for module_info in pkgutil.iter_modules():
-        builtin_modules.add(module_info.name)
-
-    return builtin_modules
+    # Python 3.9 does not expose sys.stdlib_module_names.
+    roots = {Path(sysconfig.get_path(key)) for key in ("stdlib", "platstdlib")}
+    paths = roots | {root / "lib-dynload" for root in roots} | {Path(sys.base_exec_prefix) / "DLLs"}
+    return set(sys.builtin_module_names) | {item.name for item in pkgutil.iter_modules([str(path) for path in paths])}
 
 
 def get_third_party_imports(file_path: Path) -> list[str]:

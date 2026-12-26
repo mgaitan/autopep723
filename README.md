@@ -46,7 +46,7 @@ import numpy as np
 
 - ⚡ **Zero dependencies** - uses only Python standard library
 - 🪶 **Minimal footprint** - perfect as `uv run` wrapper
-- 🔍 **Automatic dependency detection** via AST analysis
+- 🔍 **Automatic dependency detection** via AST analysis, including third-party imports already installed on your machine
 - ✅ **PEP 723 compliant** metadata generation
 - 🌐 **Remote script support** - run scripts directly from URLs
 
